@@ -121,10 +121,9 @@ def _arm(name: str, front_hole: V2, back_hole: V2, x: Numeric) -> tuple:
         width_direction=create_v3(1, 0, 0),
         ticket=TimberTicket(path=name, tags=("arm",)),
     )
-    # Draw the outline on the side face whose +y is up: +x runs along the arm toward its back end
-    # and the origin is the board's middle, so (along, up) maps to (along - length/2, up - depth/2).
-    rises_along_height = arm.get_height_direction_global().dot(create_v3(0, rise[0], rise[1])) > 0
-    face = TimberFace.LEFT if rises_along_height else TimberFace.RIGHT
+    # On a side face +x runs along the arm toward its back end and +y toward the arm's FRONT, from the
+    # board's middle, so (along, up) maps to (along - length/2, +-(up - depth/2)).
+    up = 1 if arm.get_height_direction_global().dot(create_v3(0, rise[0], rise[1])) > 0 else -1
     above = arm_depth + inches(1)
     wastes = [
         [(-inches(1), arm_outline_front[0][1]), (-inches(1), above), (arm_outline_front[1][0], above),
@@ -134,7 +133,8 @@ def _arm(name: str, front_hole: V2, back_hole: V2, x: Numeric) -> tuple:
          (length + inches(1), arm_back_height)],
     ]
     outline = [cut_practice_convex_polygon_extrusion_decoration(
-        arm, face, [create_v2(a - length / 2, u - arm_depth / 2) for a, u in waste]) for waste in wastes]
+        arm, TimberFace.LEFT, [create_v2(a - length / 2, up * (u - arm_depth / 2)) for a, u in waste])
+        for waste in wastes]
     return arm, outline
 
 
