@@ -131,7 +131,7 @@ def x_trestle_table(k: Optional[Kiwari] = None) -> Frame:
         length_direction=TimberFace.RIGHT, width_direction=TimberFace.TOP,
         ticket=TimberTicket(path="Stretcher", tags=("stretcher",)))
     for rising, falling, end in zip(rising_legs, falling_legs, (TimberEnd.BOTTOM, TimberEnd.TOP)):
-        tusked = cut_practice_tusked_mortise_and_tenon_joint(
+        tusked = cut_practice_tusked_mortise_and_tenon_joint_on_butt_aligned_timbers(
             ButtJointTimberArrangement(stretcher, rising, end, top_face_on_butt_timber=TimberLongFace.RIGHT),
             tenon_size=create_v2(tenon_height, stretcher_size[1]),
             tenon_length_past_opposite_shoulder=tenon_past_leg,
