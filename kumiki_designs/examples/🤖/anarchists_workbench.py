@@ -122,13 +122,16 @@ def anarchists_workbench(k: Optional[Kiwari] = None) -> Frame:
     half_y = top_size[0] / 2 - leg_size[1] / 2
 
     top_board_width = top_size[0] / top_board_count
+    # The top boards run left to right, their thickness up.
+    top_orientation = Orientation.from_z_and_x(create_v3(1, 0, 0), create_v3(0, 1, 0))
     top_boards = [
-        create_axis_aligned_timber(
-            bottom_position=create_v3(-top_length / 2, -top_size[0] / 2 + top_board_width * (i + scalar(1) / 2),
-                                      leg_height + top_size[1] / 2),
+        Board(
             length=top_length, size=create_v2(top_board_width, top_size[1]),
-            length_direction=TimberFace.RIGHT, width_direction=TimberFace.FRONT,
-            ticket=TimberTicket(path=f"Top/Board {i + 1}", tags=("top",)))
+            transform=Transform(
+                position=create_v3(-top_length / 2, -top_size[0] / 2 + top_board_width * (i + scalar(1) / 2),
+                                   leg_height + top_size[1] / 2),
+                orientation=top_orientation),
+            ticket=BoardTicket(path=f"Top/Board {i + 1}", tags=("top",)))
         for i in range(top_board_count)
     ]
 
@@ -173,7 +176,7 @@ def anarchists_workbench(k: Optional[Kiwari] = None) -> Frame:
     ]
 
     joints = [
-        cut_practice_plain_board_joint_on_touching_timbers(first, second)
+        cut_practice_plain_board_joint_on_touching_timbers(PanelBoardArrangement(boards=[first, second]))
         for first, second in zip(top_boards, top_boards[1:])
     ]
     for name, leg in legs.items():
@@ -214,13 +217,14 @@ def anarchists_workbench(k: Optional[Kiwari] = None) -> Frame:
             tongue_board, groove_board, tongue_depth=tray_tongue_depth, tongue_width=tray_tongue_width))
 
     bench = Frame.from_joints(joints, name="The Anarchist's Workbench", kiwari=k)
-    # Taken apart as it goes together, backwards: the glued-up top lifts off the legs, the tray
-    # boards slide out, each end (two legs and their short stretcher) slides off the long
+    # Taken apart as it goes together, backwards: the glued-up top lifts off the legs and its boards
+    # part, the tray boards slide out, each end (two legs and their short stretcher) slides off the long
     # stretchers, then the legs come off the short ones.
     left = [legs["Front Left"], legs["Back Left"], short_stretchers["Left"]]
     right = [legs["Front Right"], legs["Back Right"], short_stretchers["Right"]]
     return bench.with_assembly_beta([
         AssemblyStage("top", members=AssemblyUnit(top_boards), min_travel=inches(12)),
+        AssemblyStage("top boards", members=top_boards, min_travel=inches(4)),
         AssemblyStage("tray", members=tray_boards, min_travel=inches(8)),
         AssemblyStage("ends", members=[AssemblyUnit(left), AssemblyUnit(right)], min_travel=inches(8)),
         AssemblyStage("legs", members=list(legs.values()), min_travel=inches(6)),

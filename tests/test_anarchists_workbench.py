@@ -71,7 +71,7 @@ def test_the_plan_takes_the_bench_apart():
     solution = solve_frame_assembly(_bench())
     assert solution is not None and not solution.proposed
     assert [problem.message for problem in solution.problems] == []
-    assert len(solution.stages) == 4
+    assert len(solution.stages) == 5
     # Every stage moves something, and nothing is left joined.
-    assert {step.stage for step in solution.steps} == set(range(4))
+    assert {step.stage for step in solution.steps} == set(range(5))
     assert not [warning for warning in solution.warnings if warning.startswith("in no stage")]
