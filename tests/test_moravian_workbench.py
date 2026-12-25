@@ -12,7 +12,7 @@ from kumiki_designs import EXAMPLES
 def _bench():
     """Build the bench with every warning raised as an error."""
     spec = importlib.util.spec_from_file_location(
-        "moravian_workbench", EXAMPLES / "woodworking" / "moravian_workbench.py")
+        "moravian_workbench", EXAMPLES / "🤖" / "moravian_workbench.py")
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
