@@ -43,9 +43,12 @@ def test_nothing_overlaps_when_assembled(table):
     _, frame = table
     parts = [_cut_timber_to_trimesh(cut) for cut in frame.cut_timbers]
     parts += [_joint_accessory_to_trimesh(accessory) for accessory in frame.accessories]
-    for i, first in enumerate(parts):
-        for second in parts[i + 1:]:
-            assert abs(trimesh.boolean.intersection([first, second]).volume) < 1e-9
+    # An empty intersection makes trimesh warn about its zero volume.
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        for i, first in enumerate(parts):
+            for second in parts[i + 1:]:
+                assert abs(trimesh.boolean.intersection([first, second]).volume) < 1e-9
 
 
 def test_the_plan_takes_the_table_apart(table):
