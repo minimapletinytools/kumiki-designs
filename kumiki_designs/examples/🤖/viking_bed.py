@@ -15,15 +15,17 @@ the side rails low, the end boards high, so the two tenons crossing a post never
 the side rails' four tusks frees the head and foot; knocking out an end board's two tusks frees its
 posts. The slats lie across the bed with their tenons through mortises in the side rails. The
 middle slat's tenons run on past the rails and are tusked outside them, so the rails cannot spread.
-Every tusk is driven in sideways, level with the floor, from outside the bed.
+The rails' and end boards' tusks are driven in sideways, level with the floor, from outside the
+bed; the middle slat's drop in from above.
 
 Recipe notes
 ------------
 From Nicolaysen's plate VII of the Gokstad find (Langskibet fra Gokstad, 1882), as given by
 Hoffman (1983) and at ravensgard.org/gerekr/bed.html: corner posts 70 cm high, end boards
 1.09 m and side boards 2.27 m long, a board 28 cm wide (the source gives 28-30 cm). We take the
-two lengths as the boards' overall lengths, through tenons included, and the 28 cm board as the
-end boards. Ours: every cross-section, the heights of the rails and end boards, nine slats (as in
+side board length as its overall length, through tenons included. The end board length less a
+5 cm tenon at each end gives the 99 cm between the posts; our end boards run on through the posts
+to take their tusks, so they are 1.31 m overall. The 28 cm board is the end boards. Ours: every cross-section, the heights of the rails and end boards, nine slats (as in
 robin.gallowglass.org/slatbed.html), the tenon and tusk sizes. The carved post tops are left plain.
 """
 
@@ -57,12 +59,8 @@ end_tenon_stickout = cm(6)
 end_tusk = TuskParameters(tusk_thickness=cm(4), tusk_small_width=cm(2), tusk_angle=degrees(5),
                           tusk_tip_stickout=cm(3), tusk_back_stickout=cm(3), entry_face=TuskEntryFace.Front)
 slat_tenon_size = (cm(6), cm(2))
-# The middle slat is thicker than the others so its tenon is tall enough to take a level tusk.
-middle_slat_size = create_v2(cm(10), cm(5))
-middle_slat_tenon_size = (cm(6), cm(3))
 middle_slat_stickout = cm(5)
-middle_slat_tusk = TuskParameters(tusk_thickness=cm(3, 2), tusk_small_width=cm(3, 2), tusk_angle=degrees(10),
-                                  entry_face=TuskEntryFace.Top)
+middle_slat_tusk = TuskParameters(tusk_thickness=cm(3, 2), tusk_small_width=cm(3, 2), tusk_angle=degrees(10))
 
 
 @frame
@@ -70,7 +68,10 @@ def viking_bed(k: Optional[Kiwari] = None) -> Frame:
     """Build the bed: four posts, two end boards, two tusked side rails and nine slats, the middle one tusked."""
     # X runs across the bed, Y along it with the head toward +Y.
     inside_length = side_rail_length - 2 * (post_size[1] + side_tenon_stickout)
-    inside_width = end_board_length - 2 * (post_size[0] + end_tenon_stickout)
+    # The source's end board length, less a 5 cm tenon at each end, is the width between the posts.
+    inside_width = end_board_length - 2 * cm(5)
+    # The end boards run on through the posts, so they are longer than the source's boards.
+    end_board_overall = inside_width + 2 * (post_size[0] + end_tenon_stickout)
     footprint = Footprint([
         create_v2(-inside_width / 2 - post_size[0], -inside_length / 2 - post_size[1]),
         create_v2(inside_width / 2 + post_size[0], -inside_length / 2 - post_size[1]),
@@ -100,8 +101,8 @@ def viking_bed(k: Optional[Kiwari] = None) -> Frame:
     end_boards = {}
     for end, sign in (("Head", 1), ("Foot", -1)):
         end_boards[end] = create_axis_aligned_timber(
-            bottom_position=create_v3(-end_board_length / 2, sign * post_y, end_board_top - end_board_size[1] / 2),
-            length=end_board_length,
+            bottom_position=create_v3(-end_board_overall / 2, sign * post_y, end_board_top - end_board_size[1] / 2),
+            length=end_board_overall,
             size=end_board_size,
             length_direction=TimberFace.RIGHT,
             width_direction=TimberFace.FRONT,
@@ -148,12 +149,11 @@ def viking_bed(k: Optional[Kiwari] = None) -> Frame:
     slats = []
     for i in range(slat_count):
         overhang = middle_slat_stickout if i == middle else scalar(0)
-        size = middle_slat_size if i == middle else slat_size
         slat = create_axis_aligned_timber(
             bottom_position=create_v3(-rail_outer_x - overhang, -inside_length / 2 + slat_pitch * (i + scalar(1, 2)),
-                                      slat_top - size[1] / 2),
+                                      slat_top - slat_size[1] / 2),
             length=2 * (rail_outer_x + overhang),
-            size=size,
+            size=slat_size,
             length_direction=TimberFace.RIGHT,
             width_direction=TimberFace.FRONT,
             ticket=TimberTicket(path=f"Slat {i + 1}", tags=("slat",)),
@@ -163,12 +163,12 @@ def viking_bed(k: Optional[Kiwari] = None) -> Frame:
             arrangement = ButtJointTimberArrangement(butt_timber=slat, receiving_timber=side_rails[side],
                                                      butt_timber_end=slat_end)
             if i == middle:
-                # The tusk goes in level, from the head side.
+                # The tusk drops in from above.
                 joints.append(cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers(
-                    replace(arrangement, top_face_on_butt_timber=slat.get_closest_oriented_long_face_from_global_direction(
-                        create_v3(0, 1, 0))),
-                    tenon_width_relative_to_joint=middle_slat_tenon_size[0],
-                    tenon_height_relative_to_joint=middle_slat_tenon_size[1],
+                    replace(arrangement, front_face_on_butt_timber=slat.get_closest_oriented_long_face_from_global_direction(
+                        create_v3(0, 0, 1))),
+                    tenon_width_relative_to_joint=slat_tenon_size[0],
+                    tenon_height_relative_to_joint=slat_tenon_size[1],
                     tenon_length_past_opposite_shoulder=middle_slat_stickout,
                     tusk_parameters=middle_slat_tusk,
                     relief=None,

@@ -38,12 +38,20 @@ def test_the_beds_plan_takes_it_apart():
     assert not [warning for warning in solution.warnings if warning.startswith("in no stage")]
 
 
-def test_every_tusk_in_the_bed_lies_level():
-    """Ten tusks: two per side rail, two per end board, one at each end of the middle slat. Each is
-    driven and knocked out sideways, and its thickness stands upright."""
+def test_the_rail_and_end_board_tusks_lie_level_and_the_middle_slats_stand():
+    """Ten tusks: two per side rail and two per end board, driven sideways, and one at each end of the
+    middle slat, driven down."""
     frame = _bed()
     assert len(frame.accessories) == 10
-    for tusk in frame.accessories:
-        (drive,) = tusk.assembly_freedom.translations
-        assert abs(float(drive.direction[2])) < 1e-9
-        assert abs(abs(float(tusk.transform.orientation.matrix[2, 2])) - 1) < 1e-9
+    drives = [abs(float(tusk.assembly_freedom.translations[0].direction[2])) for tusk in frame.accessories]
+    assert sorted(round(d) for d in drives) == [0] * 8 + [1] * 2
+
+
+def test_the_posts_stand_99_cm_apart_inside():
+    """The source's 1.09 m end board, less a 5 cm tenon at each end."""
+    frame = _bed()
+    posts = [ct.timber for ct in frame.cut_timbers if "Post" in str(ct.timber.ticket.path)]
+    assert len(posts) == 4
+    xs = sorted(float(post.transform.position[0]) for post in posts)
+    post_width = 0.10
+    assert abs((xs[-1] - xs[0]) - post_width - 0.99) < 1e-9
