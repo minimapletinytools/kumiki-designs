@@ -172,7 +172,10 @@ def anarchists_workbench(k: Optional[Kiwari] = None) -> Frame:
         for i in range(tray_board_count)
     ]
 
-    joints = [cut_practice_plain_board_joint(first, second) for first, second in zip(top_boards, top_boards[1:])]
+    joints = [
+        cut_practice_plain_board_joint_on_touching_timbers(first, second)
+        for first, second in zip(top_boards, top_boards[1:])
+    ]
     for name, leg in legs.items():
         if name.startswith("Front"):
             joints.append(_cut_leg_top_dovetail_and_tenon_custom_joint(leg, top_boards[0], create_v3(0, -1, 0)))
