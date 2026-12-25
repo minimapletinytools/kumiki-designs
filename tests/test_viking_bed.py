@@ -8,7 +8,7 @@ from kumiki_designs import EXAMPLES
 
 
 def _bed():
-    spec = importlib.util.spec_from_file_location("viking_bed", EXAMPLES / "furniture" / "viking_bed.py")
+    spec = importlib.util.spec_from_file_location("viking_bed", EXAMPLES / "🤖" / "viking_bed.py")
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -18,7 +18,7 @@ def _bed():
 
 
 def test_the_bed_builds_without_warnings():
-    spec = importlib.util.spec_from_file_location("viking_bed", EXAMPLES / "furniture" / "viking_bed.py")
+    spec = importlib.util.spec_from_file_location("viking_bed", EXAMPLES / "🤖" / "viking_bed.py")
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     with warnings.catch_warnings():
