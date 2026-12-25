@@ -11,7 +11,7 @@ from kumiki_designs import EXAMPLES
 
 @pytest.fixture(scope="module")
 def table():
-    path = EXAMPLES / "furniture" / "x_trestle_table.py"
+    path = EXAMPLES / "🤖" / "x_trestle_table.py"
     spec = importlib.util.spec_from_file_location("x_trestle_table", path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
