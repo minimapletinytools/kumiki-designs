@@ -12,7 +12,7 @@ from kumiki_designs import EXAMPLES
 
 
 def _load():
-    spec = importlib.util.spec_from_file_location("davinci_bridge", EXAMPLES / "other" / "davinci_bridge.py")
+    spec = importlib.util.spec_from_file_location("davinci_bridge", EXAMPLES / "🤖" / "davinci_bridge.py")
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
