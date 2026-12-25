@@ -6,9 +6,9 @@ Each design is a Python file under `kumiki_designs/examples/`:
 
 | Folder | Designs |
 |---|---|
-| `shed/` | Oscar's shed, 12x16 timber frame shed, Tiny house 120 |
+| `structures/` | Oscar's shed, 12x16 timber frame shed, Tiny house 120 |
 | `furniture/` | Coffee table, wedged twin-tenon bench, n-legged stool |
-| `sawhorse/` | Dovetailed sawhorse, double sawhorse workbench |
+| `woodworking/` | Dovetailed sawhorse, double sawhorse workbench |
 | `gate/` | Torii gate |
 | `actually_kumiki/` | Gordian knot, two Luban locks |
 | `other/` | Cat corner cot, several frames in one file |
@@ -22,7 +22,7 @@ pip install kumiki-designs
 Kigumi lists the designs of an installed `kumiki-designs` in its sidebar. To open one yourself, open its file in Kigumi, or build it in Python:
 
 ```python
-from kumiki_designs.examples.sawhorse.dovetailed_sawhorse import dovetailed_sawhorse
+from kumiki_designs.examples.woodworking.dovetailed_sawhorse import dovetailed_sawhorse
 
 frame = dovetailed_sawhorse()
 ```
