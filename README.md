@@ -9,7 +9,7 @@ Each design is a Python file under `kumiki_designs/examples/`:
 | `structures/` | Oscar's shed, 12x16 timber frame shed, Tiny house 120 |
 | `furniture/` | Coffee table, wedged twin-tenon bench, n-legged stool |
 | `woodworking/` | Dovetailed sawhorse, double sawhorse workbench |
-| `gate/` | Torii gate |
+| `🤖/` | Agent generated, lightly reviewed: bog chair, Viking bed, Torii gate |
 | `actually_kumiki/` | Gordian knot, two Luban locks |
 | `other/` | Cat corner cot, several frames in one file |
 
